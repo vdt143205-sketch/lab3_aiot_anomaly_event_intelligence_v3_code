@@ -1,0 +1,24 @@
+{
+  "model_output": {
+    "raw_score": 0.600416,
+    "anomaly_score": 0.7428,
+    "threshold_used": 0.6091,
+    "is_anomaly": true,
+    "model_version": "iforest_v2"
+  },
+  "event": {
+    "event_type": "TEMPERATURE_ANOMALY",
+    "device_id": "nab_office_temp_sensor_01",
+    "timestamp": "2013-07-12 10:00:00",
+    "value": 26.5,
+    "severity": "MEDIUM",
+    "decision": "CREATE_WARNING_EVENT",
+    "explanation": "anomaly score is above operating threshold",
+    "safety_note": "Không tự động điều khiển thiết bị khi anomaly cao; cần xác nhận hoặc rule an toàn."
+  },
+  "api_check": {
+    "latency_ms": 51.62,
+    "input_points": 36,
+    "warnings": []
+  }
+}

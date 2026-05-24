@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="LAB 3 AIoT Anomaly Detection & Event Intelligence Dashboard - Real-time monitoring and anomaly detection for IoT telemetry data">
+    <title>AIoT Anomaly Detection Dashboard | LAB 3</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <!-- Animated Background -->
+    <div class="bg-grid"></div>
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <!-- Header -->
+    <header id="app-header">
+        <div class="header-left">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <!-- NASA-style circular design -->
+                        <circle cx="16" cy="16" r="14" stroke="url(#nasaGradient)" stroke-width="1.5" opacity="0.6"/>
+                        <circle cx="16" cy="16" r="10" stroke="url(#nasaGradient)" stroke-width="1" opacity="0.4"/>
+                        <!-- Center point -->
+                        <circle cx="16" cy="16" r="3" fill="url(#nasaGradient)"/>
+                        <!-- Satellite dots -->
+                        <circle cx="24" cy="16" r="1.5" fill="url(#nasaGradient)" opacity="0.7"/>
+                        <circle cx="8" cy="16" r="1.5" fill="url(#nasaGradient)" opacity="0.7"/>
+                        <circle cx="16" cy="8" r="1.5" fill="url(#nasaGradient)" opacity="0.7"/>
+                        <defs>
+                            <linearGradient id="nasaGradient" x1="0" y1="0" x2="32" y2="32">
+                                <stop offset="0%" stop-color="#3b82f6"/>
+                                <stop offset="100%" stop-color="#00d9ff"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                </div>
+                <div class="logo-text">
+                    <h1>TRUNG TÂM PHÁT HIỆN BẤT THƯỜNG</h1>
+                    <span class="logo-subtitle">Hệ thống Trí tuệ IoT • LAB 3</span>
+                </div>
+            </div>
+        </div>
+        <div class="header-right">
+            <div class="connection-status" id="connection-status">
+                <span class="status-dot"></span>
+                <span class="status-text">Đang kết nối...</span>
+            </div>
+            <div class="api-url-group">
+                <label for="api-url-input">API</label>
+                <input type="text" id="api-url-input" value="http://127.0.0.1:5000" placeholder="API Base URL">
+            </div>
+            <button id="btn-connect" class="btn btn-primary btn-sm" title="Kết nối tới API">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                Kết nối
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main id="app-main">
+        <!-- Stats Row -->
+        <section class="stats-row" id="stats-row">
+            <div class="stat-card" id="stat-model">
+                <div class="stat-icon stat-icon-model">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><path d="M12 6v6l4 2"/></svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Trạng thái mô hình</span>
+                    <span class="stat-value" id="stat-model-value">--</span>
+                    <span class="stat-sub" id="stat-model-sub">Chưa kết nối</span>
+                </div>
+            </div>
+            <div class="stat-card" id="stat-threshold">
+                <div class="stat-icon stat-icon-threshold">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Ngưỡng</span>
+                    <span class="stat-value" id="stat-threshold-value">--</span>
+                    <span class="stat-sub" id="stat-threshold-sub">Biên phát hiện bất thường</span>
+                </div>
+            </div>
+            <div class="stat-card" id="stat-precision">
+                <div class="stat-icon stat-icon-precision">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Độ chính xác</span>
+                    <span class="stat-value" id="stat-precision-value">--</span>
+                    <span class="stat-sub" id="stat-precision-sub">Mức độ chính xác phát hiện</span>
+                </div>
+            </div>
+            <div class="stat-card" id="stat-recall">
+                <div class="stat-icon stat-icon-recall">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Độ phủ</span>
+                    <span class="stat-value" id="stat-recall-value">--</span>
+                    <span class="stat-sub" id="stat-recall-sub">Phạm vi phát hiện</span>
+                </div>
+            </div>
+            <div class="stat-card" id="stat-f1">
+                <div class="stat-icon stat-icon-f1">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                </div>
+                <div class="stat-info">
+                    <span class="stat-label">Điểm F1</span>
+                    <span class="stat-value" id="stat-f1-value">--</span>
+                    <span class="stat-sub" id="stat-f1-sub">Trung bình điều hòa</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Main Grid -->
+        <div class="main-grid">
+            <!-- Left Column: Detect Anomaly Panel -->
+            <section class="panel detect-panel" id="detect-panel">
+                <div class="panel-header">
+                    <div class="panel-title">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <span>Phát hiện bất thường</span>
+                    </div>
+                    <div class="panel-actions">
+                        <button class="btn btn-ghost btn-xs" id="btn-load-sample" title="Tải dữ liệu mẫu">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                            Dữ liệu mẫu
+                        </button>
+                    </div>
+                </div>
+                <div class="panel-body">
+                    <div class="input-section">
+                        <label for="telemetry-input" class="input-label">
+                            Lịch sử Dữ liệu (JSON)
+                            <span class="input-hint">Gửi ≥ 36 điểm để rolling feature ổn định</span>
+                        </label>
+                        <textarea id="telemetry-input" class="code-textarea" placeholder='[&#10;  {"timestamp": "2013-07-05 09:00:00", "value": 27.5, "device_id": "room_temp_01"},&#10;  {"timestamp": "2013-07-05 10:00:00", "value": 28.1, "device_id": "room_temp_01"},&#10;  ...&#10;]' rows="8"></textarea>
+                        <div class="input-footer">
+                            <span class="data-count" id="data-count">0 data points</span>
+                            <button id="btn-detect" class="btn btn-accent">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                                Chạy phát hiện
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Result Section -->
+                    <div class="result-section" id="result-section" style="display:none;">
+                        <div class="result-header">
+                            <h3>Kết quả phát hiện</h3>
+                            <span class="result-latency" id="result-latency"></span>
+                        </div>
+
+                        <!-- Anomaly Score Gauge -->
+                        <div class="gauge-container">
+                            <div class="gauge-wrapper">
+                                <svg class="gauge-svg" viewBox="0 0 200 120" id="gauge-svg">
+                                    <defs>
+                                        <linearGradient id="gaugeGradGreen" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#22c55e"/>
+                                            <stop offset="100%" stop-color="#84cc16"/>
+                                        </linearGradient>
+                                        <linearGradient id="gaugeGradYellow" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#eab308"/>
+                                            <stop offset="100%" stop-color="#f97316"/>
+                                        </linearGradient>
+                                        <linearGradient id="gaugeGradRed" x1="0%" y1="0%" x2="100%" y2="0%">
+                                            <stop offset="0%" stop-color="#f97316"/>
+                                            <stop offset="100%" stop-color="#ef4444"/>
+                                        </linearGradient>
+                                    </defs>
+                                    <!-- Background arc -->
+                                    <path d="M 20 100 A 80 80 0 0 1 180 100" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="12" stroke-linecap="round"/>
+                                    <!-- Green zone -->
+                                    <path d="M 20 100 A 80 80 0 0 1 100 20" fill="none" stroke="url(#gaugeGradGreen)" stroke-width="12" stroke-linecap="round" opacity="0.3"/>
+                                    <!-- Yellow zone -->
+                                    <path d="M 100 20 A 80 80 0 0 1 152 40" fill="none" stroke="url(#gaugeGradYellow)" stroke-width="12" stroke-linecap="round" opacity="0.3"/>
+                                    <!-- Red zone -->
+                                    <path d="M 152 40 A 80 80 0 0 1 180 100" fill="none" stroke="url(#gaugeGradRed)" stroke-width="12" stroke-linecap="round" opacity="0.3"/>
+                                    <!-- Needle -->
+                                    <line id="gauge-needle" x1="100" y1="100" x2="100" y2="28" stroke="white" stroke-width="2.5" stroke-linecap="round" transform="rotate(-90, 100, 100)" style="transition: transform 1s cubic-bezier(0.34, 1.56, 0.64, 1);"/>
+                                    <circle cx="100" cy="100" r="5" fill="white"/>
+                                </svg>
+                                <div class="gauge-value" id="gauge-value">0.0000</div>
+                                <div class="gauge-label">Chi số bất thường</div>
+                            </div>
+                        </div>
+
+                        <!-- Result Cards -->
+                        <div class="result-cards">
+                            <div class="result-card" id="result-anomaly-badge">
+                                <span class="rc-label">Trạng thái</span>
+                                <span class="rc-value badge" id="result-is-anomaly">--</span>
+                            </div>
+                            <div class="result-card">
+                                <span class="rc-label">Loại sự kiện</span>
+                                <span class="rc-value" id="result-event-type">--</span>
+                            </div>
+                            <div class="result-card">
+                                <span class="rc-label">Mức Độ</span>
+                                <span class="rc-value badge" id="result-severity">--</span>
+                            </div>
+                            <div class="result-card">
+                                <span class="rc-label">Quyết định</span>
+                                <span class="rc-value" id="result-decision">--</span>
+                            </div>
+                        </div>
+
+                        <!-- Explanation -->
+                        <div class="result-explanation" id="result-explanation" style="display:none;">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                            <span id="result-explanation-text"></span>
+                        </div>
+
+                        <!-- Raw JSON Toggle -->
+                        <details class="raw-json-details">
+                            <summary class="raw-json-summary">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                                Thông tin JSON
+                            </summary>
+                            <pre class="raw-json-code" id="raw-json-code"></pre>
+                        </details>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Right Column -->
+            <div class="right-column">
+                <!-- Model Info Panel -->
+                <section class="panel model-panel" id="model-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                            <span>Thông tin mô hình</span>
+                        </div>
+                        <button class="btn btn-ghost btn-xs" id="btn-refresh-model" title="Làm mới thông tin mô hình">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                        </button>
+                    </div>
+                    <div class="panel-body">
+                        <div class="model-info-grid" id="model-info-grid">
+                            <div class="mi-row">
+                                <span class="mi-key">Tên mô hình</span>
+                                <span class="mi-val" id="mi-name">--</span>
+                            </div>
+                            <div class="mi-row">
+                                <span class="mi-key">Phiên bản</span>
+                                <span class="mi-val" id="mi-version">--</span>
+                            </div>
+                            <div class="mi-row">
+                                <span class="mi-key">Ngưỡng</span>
+                                <span class="mi-val" id="mi-threshold">--</span>
+                            </div>
+                            <div class="mi-row">
+                                <span class="mi-key">Hàng</span>
+                                <span class="mi-val" id="mi-input">--</span>
+                            </div>
+                            <div class="mi-row">
+                                <span class="mi-key">Kết quả</span>
+                                <span class="mi-val" id="mi-output">--</span>
+                            </div>
+                            <div class="mi-row">
+                                <span class="mi-key">Đặc trưng</span>
+                                <span class="mi-val mi-features" id="mi-features">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Confusion Matrix Panel -->
+                <section class="panel matrix-panel" id="matrix-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                            <span>Ma trận Nhầm lẫn</span>
+                        </div>
+                    </div>
+                    <div class="panel-body">
+                        <div class="confusion-matrix" id="confusion-matrix">
+                            <div class="cm-corner"></div>
+                            <div class="cm-header">Dự đoán Bình thường</div>
+                            <div class="cm-header">Dự đoán Bất thường</div>
+                            <div class="cm-row-label">Thực tế Bình thường</div>
+                            <div class="cm-cell cm-tn" id="cm-tn">
+                                <span class="cm-val">--</span>
+                                <span class="cm-lbl">TN</span>
+                            </div>
+                            <div class="cm-cell cm-fp" id="cm-fp">
+                                <span class="cm-val">--</span>
+                                <span class="cm-lbl">FP</span>
+                            </div>
+                            <div class="cm-row-label">Thực tế Bất thường</div>
+                            <div class="cm-cell cm-fn" id="cm-fn">
+                                <span class="cm-val">--</span>
+                                <span class="cm-lbl">FN</span>
+                            </div>
+                            <div class="cm-cell cm-tp" id="cm-tp">
+                                <span class="cm-val">--</span>
+                                <span class="cm-lbl">TP</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <section class="panel chart-panel" id="chart-panel">
+                    <div class="panel-header">
+                        <div class="panel-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-4 6"/></svg>
+                            <span>Xu hướng Điểm bất thường</span>
+                        </div>
+                        <span class="chart-count" id="chart-count">0 điểm</span>
+                    </div>
+                    <div class="panel-body">
+                        <div class="score-chart-wrap">
+                            <svg class="score-chart" id="score-chart" viewBox="0 0 360 190" role="img" aria-label="Anomaly score trend chart">
+                                <line class="chart-grid-line" x1="42" y1="24" x2="334" y2="24"/>
+                                <line class="chart-grid-line" x1="42" y1="80" x2="334" y2="80"/>
+                                <line class="chart-grid-line" x1="42" y1="136" x2="334" y2="136"/>
+                                <line class="chart-axis" x1="42" y1="24" x2="42" y2="158"/>
+                                <line class="chart-axis" x1="42" y1="158" x2="334" y2="158"/>
+                                <text class="chart-label" x="12" y="28">1.0</text>
+                                <text class="chart-label" x="12" y="84">0.5</text>
+                                <text class="chart-label" x="12" y="162">0.0</text>
+                                <line class="chart-threshold" id="chart-threshold-line" x1="42" y1="76" x2="334" y2="76"/>
+                                <text class="chart-threshold-label" id="chart-threshold-label" x="246" y="70">ngưỡng</text>
+                                <polyline class="chart-score-line" id="chart-score-line" points="" fill="none" stroke="#7dd3fc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                                <g id="chart-segments"></g>
+                                <g id="chart-points"></g>
+                            </svg>
+                            <div class="chart-empty" id="chart-empty">Chạy phát hiện để xây dựng xu hướng điểm.</div>
+                        </div>
+                        <div class="chart-legend">
+                            <span><i class="legend-dot legend-score"></i>Điểm</span>
+                            <span><i class="legend-line"></i>Ngưỡng</span>
+                            <span><i class="legend-dot legend-anomaly"></i>Bất thường</span>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Pipeline Visualization -->
+        <section class="panel pipeline-panel" id="pipeline-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                    <span>Đường ống xử lý sự kiện</span>
+                </div>
+            </div>
+            <div class="panel-body">
+                <div class="pipeline-flow">
+                    <div class="pipeline-step active" id="pipe-telemetry">
+                        <div class="ps-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                        </div>
+                        <span class="ps-label">Dữ liệu sạch</span>
+                        <span class="ps-desc">Dữ liệu cậ máy tỏ</span>
+                    </div>
+                    <div class="pipeline-arrow">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
+                    <div class="pipeline-step" id="pipe-features">
+                        <div class="ps-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/></svg>
+                        </div>
+                        <span class="ps-label">Cửa sổ Đặc trưng</span>
+                        <span class="ps-desc">Thống kê và z-score</span>
+                    </div>
+                    <div class="pipeline-arrow">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
+                    <div class="pipeline-step" id="pipe-model">
+                        <div class="ps-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><path d="M12 6v6l4 2"/></svg>
+                        </div>
+                        <span class="ps-label">Mô hình bất thường</span>
+                        <span class="ps-desc">Rừng cây cố lập</span>
+                    </div>
+                    <div class="pipeline-arrow">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
+                    <div class="pipeline-step" id="pipe-score">
+                        <div class="ps-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>
+                        </div>
+                        <span class="ps-label">Chi số bất thường</span>
+                        <span class="ps-desc">Chuẩn hóa [0, 1]</span>
+                    </div>
+                    <div class="pipeline-arrow">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                    </div>
+                    <div class="pipeline-step" id="pipe-event">
+                        <div class="ps-icon">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        </div>
+                        <span class="ps-label">Sự kiện & Quyết định</span>
+                        <span class="ps-desc">Mức độ → Cảnh báo</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Detection History Table -->
+        <section class="panel history-panel" id="history-panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
+                    <span>Lịch sử phát hiện</span>
+                </div>
+                <div class="panel-actions">
+                    <span class="history-count" id="history-count">0 lần phát hiện</span>
+                    <button class="btn btn-ghost btn-xs" id="btn-clear-history" title="Xóa lịch sử">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="panel-body panel-body-table">
+                <div class="table-empty" id="table-empty">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" opacity="0.3"><path d="M12 8v4l3 3"/><circle cx="12" cy="12" r="10"/></svg>
+                    <p>Chưa có lần phát hiện nào. Chạy phát hiện để xem kết quả ở đây.</p>
+                </div>
+                <div class="table-wrapper" id="table-wrapper" style="display:none;">
+                    <table class="data-table" id="history-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>Thời điểm</th>
+                                <th>Giá trị</th>
+                                <th>Điểm</th>
+                                <th>Bất thường</th>
+                                <th>Loại sự kiện</th>
+                                <th>Mức độ</th>
+                                <th>Quyết định</th>
+                                <th>Trễ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-tbody">
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
